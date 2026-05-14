@@ -1,0 +1,50 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: pdf-postgres
+    environment:
+      POSTGRES_DB: pdfdb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432" 
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  rabbitmq:
+    image: rabbitmq:3.12-management
+    container_name: pdf-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    ports:
+      - "5672:5672"  
+      - "15672:15672" 
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "check_running"]
+      interval: 10s
+      timeout: 5s
+      retries: 5   
+
+  seq:
+    image: datalust/seq:latest
+    container_name: pdf-seq
+    environment:
+      - ACCEPT_EULA=Y
+      - SEQ_FIRSTRUN_NOAUTHENTICATION=true
+      - SEQ_SERVER__URLS=http://0.0.0.0:5342
+    ports:
+      - "5342:5342"      
+    volumes:
+      - seq_data:/data
+volumes:
+  postgres_data:
+  rabbitmq_data:
+  seq_data:
